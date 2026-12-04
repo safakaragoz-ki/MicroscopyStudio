@@ -1,0 +1,12 @@
+{
+ "_help": "Copy to /data/omezarr/qc_config.json and edit. 'defaults' change every plate; each rule applies to plates whose path (relative to the share) matches 'match', and, with 'channel', only to channels whose name matches. Later rules win. Names: python qc_plate.py --print-config",
+ "defaults": {
+  "focus_low": 0.45,
+  "snr_min": 3.0
+ },
+ "rules": [
+  {"name": "Z-stack protocols: no stack-edge check", "match": "*/zstack*", "set": {"check_z_stack": false}},
+  {"name": "Sparse cells: dim fields are normal", "match": "Wiman/*", "channel": "*488*", "set": {"signal_low": 0.2, "snr_low": 0.2}},
+  {"name": "Nuclear stain is bright: allow a little clipping", "match": "*", "channel": "DAPI*", "set": {"saturated": 0.02}}
+ ]
+}

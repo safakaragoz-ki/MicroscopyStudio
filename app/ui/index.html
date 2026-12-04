@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__APP_NAME__</title>
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--ink:#1d2433;--mute:#667085;--line:#e3e7ee;--acc:#2f6fed;--acc2:#e8f0fe;--ok:#12a150;--warn:#d98e04;--bad:#d63c3c}
+@media (prefers-color-scheme:dark){:root{--bg:#11151c;--panel:#1a2029;--ink:#e6e9ef;--mute:#98a2b3;--line:#2a3240;--acc:#5b8cff;--acc2:#1f2b45}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.sm{padding:4px 9px;font-size:13px}button:disabled{opacity:.5;cursor:default}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+header{display:flex;align-items:center;gap:16px;padding:9px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+nav{display:flex;gap:2px;flex-wrap:wrap}nav a{padding:7px 11px;border-radius:8px;color:var(--mute);text-decoration:none;cursor:pointer}
+nav a.on{background:var(--acc2);color:var(--acc);font-weight:600}
+header .who{margin-left:auto;color:var(--mute);font-size:13px;display:flex;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+main{padding:20px;max-width:1500px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mute{color:var(--mute)}.small{font-size:13px}h2{margin:0 0 12px;font-size:20px}h3{margin:14px 0 6px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0002}
+.card img,.card .noimg{width:100%;aspect-ratio:1;object-fit:contain;background:#000;display:block}
+.card .noimg{display:flex;align-items:center;justify-content:center;color:#888}
+.card .b{padding:10px 12px}.card .t{font-weight:600;word-break:break-all}
+.tag{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:6px;padding:0 6px;margin:2px 2px 0 0;font-size:12px}
+.qc{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;font-weight:600;color:#fff}
+.qc.ok,.qc.done{background:var(--ok)}.qc.check{background:var(--warn)}.qc.problem,.qc.failed{background:var(--bad)}.qc.none{background:var(--mute)}
+.explorer{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media (max-width:900px){.explorer{grid-template-columns:1fr}}
+.plate{display:grid;gap:2px;margin:6px 0;user-select:none}
+.plate div{font-size:10px;text-align:center;line-height:19px;border-radius:4px}
+.plate .w{background:var(--acc2);cursor:pointer;color:var(--acc)}.plate .w:hover{outline:2px solid var(--acc)}
+.plate .w.sel{background:var(--acc);color:#fff}.plate .w.pick{background:var(--warn);color:#fff}.plate .x{background:transparent;color:var(--line)}
+.plate .w.flag{box-shadow:inset 0 0 0 2px var(--bad)}.plate .h{color:var(--mute)}
+.stage{background:#000;border-radius:12px;height:calc(100vh - 150px);min-height:420px;position:relative;overflow:hidden;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;color:#fff;font-size:12px;pointer-events:none;text-shadow:0 1px 2px #000}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.tools button{background:#0008;border:1px solid #fff3;padding:4px 9px;font-size:13px}
+.sbar{height:4px;background:#fff;margin-bottom:3px}
+.ch{border-top:1px solid var(--line);padding:6px 0}.ch .top{display:flex;align-items:center;gap:7px}
+.ch input[type=range]{width:100%}.ch .lab{font-size:11px;color:var(--mute);display:flex;justify-content:space-between}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px;width:140px}.bar i{display:block;height:100%;background:var(--acc)}
+.login{max-width:400px;margin:9vh auto}.login input{width:100%;margin:6px 0 12px}
+.msg{padding:9px 12px;border-radius:8px;margin:10px 0}.msg.err{background:#fde8e8;color:#9b1c1c}.msg.ok{background:#e3f7ec;color:#0f6b39}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--acc);background:var(--acc2)}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}.kpi div{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:120px}.kpi b{display:block;font-size:22px}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.hidden{display:none!important}svg.hist rect{fill:var(--acc)}
+details.adv summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:12px}
+</style></head><body>
+
+<header id="top" class="hidden">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>__APP_NAME__</div>
+  <nav id="nav">
+    <a data-v="plates">Experiments</a><a data-v="viewer">Image Explorer</a><a data-v="qc">Quality Control</a>
+    <a data-v="analyze">Analysis</a><a data-v="results">Results</a><a data-v="local">On this computer</a><a data-v="help">Help</a>
+  </nav>
+  <div class="who"><span id="sys" class="chip" title="Lab server status"><span class="dot" style="background:var(--mute)"></span>…</span>
+    <span id="who"></span><button class="ghost sm" onclick="logout()">Sign out</button></div>
+</header>
+
+<main>
+<section id="v-login" class="login panel hidden">
+  <h2>__APP_NAME__</h2>
+  <p class="mute">Sign in with the username and password you got from the imaging facility.</p>
+  <form onsubmit="login(event)">
+    <label class="f">Username</label><input id="lu" autocomplete="username" autofocus>
+    <label class="f">Password</label><input id="lp" type="password" autocomplete="current-password">
+    <div id="codebox" class="hidden"><label class="f">6-digit code from your authenticator app</label><input id="lc" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
+    <button style="width:100%">Sign in</button>
+  </form>
+  <div id="lmsg"></div>
+  <div id="sharebox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+    <p class="small mute">On a microscope PC with the OME-Zarr share, no password is needed:</p>
+    <button class="ghost" style="width:100%" onclick="shareLogin()">Use the OME-Zarr share on this PC</button></div>
+  <details class="small mute" style="margin-top:14px"><summary>Settings</summary>
+    <label class="f">Lab server address</label>
+    <div class="row"><input id="gw" style="flex:1"><button class="ghost" onclick="saveGw()">Save</button></div>
+  </details>
+</section>
+
+<section id="v-plates" class="hidden">
+  <div class="row"><h2 style="margin:0">Experiments</h2><input id="q" placeholder="Search: group, experiment, plate, channel…" style="flex:1;max-width:420px" oninput="drawPlates()">
+  <select id="qcf" onchange="drawPlates()"><option value="">Any QC</option><option value="ok">QC ok</option><option value="check">QC check</option><option value="problem">QC problem</option><option value="none">Not checked</option></select>
+  <span id="pcount" class="mute small"></span></div>
+  <div class="grid" id="pgrid"></div>
+</section>
+
+<section id="v-viewer" class="hidden">
+  <div class="explorer">
+    <div class="panel" style="max-height:calc(100vh - 110px);overflow:auto">
+      <h2 id="vtitle" style="margin-bottom:4px">Pick an experiment</h2>
+      <div id="vmeta" class="mute small"></div>
+      <div id="vplate" class="plate"></div>
+      <div class="row"><div><label class="f">Field</label><select id="vfield" onchange="loadField()"></select></div>
+        <div id="zbox" class="hidden"><label class="f">Z plane</label><select id="vz" onchange="loadField()"></select></div></div>
+      <label class="f">Channels and contrast</label><div id="vchans"></div>
+      <div class="row" style="margin-top:8px"><button class="ghost sm" onclick="autoContrast()">Auto contrast</button>
+        <button class="ghost sm" onclick="downloadView()">Save view (PNG)</button></div>
+      <div id="vqc" class="small" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px"><button onclick="goAnalyze()">Analyze this plate</button></div>
+    </div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas>
+      <div class="tools"><button onclick="V.fit()">Fit</button><button onclick="V.one()">1:1</button><button onclick="V.zoomBy(1.6)">+</button><button onclick="V.zoomBy(1/1.6)">−</button></div>
+      <div class="hud"><div><div class="sbar" id="sbar"></div><span id="slab"></span></div><div id="vinfo"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-qc" class="hidden">
+  <div class="row"><h2 style="margin:0">Quality Control</h2><span class="mute small">Every plate is checked automatically for focus, empty fields, saturation, outlier wells, edge effects and illumination.</span></div>
+  <div class="panel" style="margin-top:12px;overflow:auto"><table><thead><tr><th>Experiment</th><th>QC</th><th>Flags</th><th>Wells to look at</th><th>Checked</th><th></th></tr></thead><tbody id="qtab"></tbody></table></div>
+</section>
+
+<section id="v-analyze" class="hidden">
+  <div class="panel" style="max-width:920px">
+    <h2>Analyze a plate on the lab GPU</h2>
+    <p class="mute">The lab server segments every nucleus, measures it and writes a report with heatmaps, an analysis QC and a provenance record. You can close the app while it runs.</p>
+    <label class="f">Experiment (plate)</label><select id="aplate" style="width:100%" onchange="loadPickPlate()"></select>
+    <label class="f">Method</label>
+    <select id="amethod"><option value="cellpose">Cellpose (deep learning, GPU)</option><option value="classic">Classic (threshold + watershed, fast)</option><option value="qc">Image QC only</option></select>
+    <label class="f">Wells: click to pick, or none for all wells</label>
+    <div id="aplategrid" class="plate"></div>
+    <div class="row small"><span id="awells" class="mute">All wells</span><button class="ghost sm" onclick="pick.clear();drawPick()">Clear</button></div>
+    <label class="f">Fields (e.g. 0,1 or all)</label><input id="afields" value="all">
+    <details class="adv"><summary>Advanced settings</summary>
+      <div class="row">
+        <div><label class="f">Nuclear channel</label><select id="anuc"><option value="">automatic (DAPI / Hoechst)</option></select></div>
+        <div><label class="f">Object diameter, px (empty = automatic)</label><input id="adiam" type="number" style="width:150px"></div>
+        <div><label class="f">Smallest object, px</label><input id="amin" type="number" placeholder="30" style="width:120px"></div>
+      </div></details>
+    <div class="row" style="margin-top:16px"><button onclick="submitReq()">Start</button><span id="amsg"></span></div>
+  </div>
+</section>
+
+<section id="v-results" class="hidden">
+  <div class="row"><h2 style="margin:0">Results</h2><span class="mute small">updates by itself</span></div>
+  <div class="panel" style="margin-top:12px;overflow:auto"><table><thead><tr><th>Asked</th><th>Experiment</th><th>Method</th><th>Wells</th><th>Status</th><th>Objects</th><th>Analysis QC</th><th></th></tr></thead><tbody id="rtab"></tbody></table></div>
+</section>
+
+<section id="v-local" class="hidden">
+  <div class="panel">
+    <h2>Quantify an image on this computer</h2>
+    <p class="mute">TIFF / OME-TIFF / ImageJ TIFF, PNG or JPG. Nothing is uploaded: it runs here, and results are kept in <span id="home"></span>. Axes and pixel size are read from the file's own metadata.</p>
+    <div class="row">
+      <div><label class="f">Channel to segment</label><input id="lch" type="number" value="0" min="0" style="width:90px"></div>
+      <div><label class="f">Z-stack</label><select id="lz"><option value="middle">middle plane</option><option value="max">maximum projection</option></select></div>
+      <div><label class="f">Method</label><select id="lmethod"><option value="classic">Classic (fast)</option><option value="cellpose">Cellpose (if installed)</option></select></div>
+      <div><label class="f">Object diameter, px</label><input id="ldiam" type="number" style="width:120px"></div>
+      <div><label class="f">Smallest object, px</label><input id="lmin" type="number" value="30" style="width:110px"></div>
+    </div>
+    <div id="drop" class="drop" style="margin-top:14px" onclick="lf.click()">Drop an image here, or click to pick one<input type="file" id="lf" class="hidden" accept=".tif,.tiff,.btf,.png,.jpg,.jpeg"></div>
+    <div id="lout"></div>
+  </div>
+</section>
+
+<section id="v-help" class="hidden"><div class="panel" style="max-width:900px">
+  <h2>Help</h2>
+  <ul><li><b>Experiments</b>: every plate you can see, with a preview and its QC status.</li>
+  <li><b>Image Explorer</b>: zoom and pan any field at full resolution (only the visible part is loaded), choose channels, contrast and Z.</li>
+  <li><b>Quality Control</b>: automatic checks of every plate, with the wells to look at.</li>
+  <li><b>Analysis</b>: segmentation and measurement on the lab GPU; every result comes with an analysis QC and a provenance record (what ran, with which code and settings).</li>
+  <li><b>Results</b>: your analyses, live progress, reports and tables.</li>
+  <li><b>On this computer</b>: quick quantification of a file, without sending it anywhere.</li></ul>
+  <h3>Problems</h3><p id="support" class="mute"></p>
+  <h3>This installation</h3><pre id="diag" class="small mute" style="white-space:pre-wrap"></pre>
+</div></section>
+</main>
+
+<script>
+const KEY="__STUDIO_KEY__";
+let ST={}, PLATES=[], CUR=null, curWell=null, FIELD=null, QC=null, pick=new Set(), PICKINFO=null, rTimer=null, sTimer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opt={}){
+  opt.headers=Object.assign({'X-Studio-Key':KEY,'Content-Type':'application/json'},opt.headers||{});
+  const r=await fetch(path,opt); let d; try{d=await r.json()}catch(e){d={error:'unexpected answer ('+r.status+')'}}
+  if(r.status===401&&path!=='/local/login'){show('login');throw new Error(d.error||'please sign in')}
+  if(!r.ok){const e=new Error(d.error||('error '+r.status));e.data=d;throw e} return d}
+const VIEWS=['plates','viewer','qc','analyze','results','local','help'];
+function show(v){
+  for(const s of document.querySelectorAll('main>section'))s.classList.toggle('hidden',s.id!=='v-'+v);
+  $('top').classList.toggle('hidden',v==='login');
+  for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.v===v);
+  clearInterval(rTimer); if(v==='results'){loadResults();rTimer=setInterval(loadResults,5000)}
+  if(v==='analyze')fillPlateSelect(); if(v==='qc')drawQC(); if(v==='viewer')setTimeout(()=>V.resize(),0);
+  if(v!=='login')location.hash=v;
+}
+for(const a of document.querySelectorAll('#nav a'))a.onclick=()=>show(a.dataset.v);
+
+async function boot(){
+  ST=await api('/local/status'); $('gw').value=ST.gateway_url||''; $('home').textContent=ST.home;
+  $('support').textContent=ST.support||'Contact the imaging facility.';
+  $('diag').textContent=`App ${ST.version} · ${ST.mode==='share'?'OME-Zarr share '+ST.share_path:'lab server '+ST.gateway_url}\nPackages: `+Object.entries(ST.packages).map(([k,v])=>`${k} ${v||'—'}`).join(', ');
+  $('sharebox').classList.toggle('hidden',!ST.share_available);
+  if(ST.web){document.querySelector('#nav a[data-v="local"]').classList.add('hidden');const st=document.querySelector('#v-login details');if(st)st.classList.add('hidden')}
+  if(ST.default_user&&!$('lu').value){$('lu').value=ST.default_user;$('lp').focus()}
+  if(!ST.signed_in){show('login');return}
+  await afterLogin();
+}
+async function login(e){e.preventDefault();$('lmsg').innerHTML='';
+  try{await api('/local/login',{method:'POST',body:JSON.stringify({user:$('lu').value,password:$('lp').value,code:$('lc').value})});
+    $('lp').value='';$('lc').value='';$('codebox').classList.add('hidden');await afterLogin()}
+  catch(err){if(err.data&&err.data.need_code){$('codebox').classList.remove('hidden');$('lc').value='';$('lc').focus()}
+    $('lmsg').innerHTML=`<div class="msg err">${esc(err.message)}</div>`}}
+async function shareLogin(){try{await api('/local/share-login',{method:'POST'});await afterLogin()}catch(e){$('lmsg').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}}
+async function afterLogin(){
+  const me=await api('/api/me'); const st=await api('/local/status'); ST=st;
+  $('who').textContent=(me.name||me.user)+(st.mode==='share'?' · share':st.mode==='web'?' · web':' · lab server');
+  PLATES=(await api('/api/plates')).items; drawPlates(); sysStatus(); clearInterval(sTimer); sTimer=setInterval(sysStatus,30000);
+  const h=location.hash.slice(1); show(VIEWS.includes(h)?h:'plates');
+}
+async function logout(){await api('/local/logout',{method:'POST'});show('login')}
+async function saveGw(){try{await api('/local/settings',{method:'POST',body:JSON.stringify({gateway_url:$('gw').value})});$('lmsg').innerHTML='<div class="msg ok">Saved.</div>'}catch(e){$('lmsg').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}}
+async function sysStatus(){
+  try{const s=await api('/api/system'); const q=s.queue||{}; const alive=s.updated&&s.age_s<120;
+    const n=s.cuda_gpus??(s.gpus||[]).length;
+    $('sys').innerHTML=`<span class="dot" style="background:${alive?(n?'var(--ok)':'var(--warn)'):'var(--bad)'}"></span>`+
+      (alive?(s.gpu_error?`NX1 · GPUs not answering, analyses run on CPU · ${(s.running||[]).length} running · ${q.queued||0} waiting`:`NX1 · ${n} GPU${n==1?'':'s'} · ${(s.running||[]).length} running · ${q.queued||0} waiting`):'NX1 worker not reporting');
+    $('sys').title=alive&&s.gpu_error?s.gpu_error:alive?(s.gpus||[]).map(x=>`GPU${x.index} ${x.name}: ${x.util}% · ${x.mem_used_mb}/${x.mem_total_mb} MB`).join('\n'):'The analysis worker on NX1 has not reported for a while';
+  }catch(e){$('sys').innerHTML='<span class="dot" style="background:var(--bad)"></span>offline'}}
+
+// ---------------------------------------------------------------- experiments
+function qcBadge(q){if(!q)return '<span class="qc none">QC —</span>';return `<span class="qc ${esc(q.verdict)}">QC ${q.verdict==='ok'?'ok':esc(q.n_flags)+' flag'+(q.n_flags==1?'':'s')}</span>`}
+function drawPlates(){
+  const q=$('q').value.toLowerCase(), f=$('qcf').value;
+  const items=PLATES.filter(e=>JSON.stringify(e).toLowerCase().includes(q)&&(!f||(f==='none'?!e.qc:e.qc&&e.qc.verdict===f)));
+  $('pcount').textContent=`${items.length} of ${PLATES.length}`;
+  $('pgrid').innerHTML=items.map(e=>{
+    const img=e.thumb?`<img loading="lazy" src="/api/thumb?rel=${encodeURIComponent(e.rel)}">`:`<div class="noimg">no preview</div>`;
+    let m=`${esc(e.group)}${e.experiment?' / '+esc(e.experiment):''}`; if(e.kind==='plate')m+=`<br>${e.wells} wells · ${e.fields||'?'} fields`; if(e.modified)m+=` · ${esc(e.modified)}`;
+    return `<div class="card" onclick="openPlate(${PLATES.indexOf(e)})">${img}<div class="b"><div class="t">${esc(e.plate_name||e.name)}</div><div class="mute small">${m}</div>
+      ${e.kind==='plate'?qcBadge(e.qc):''}<div>${(e.channels||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div></div></div>`}).join('')||'<p class="mute">Nothing matches.</p>';
+}
+
+// ---------------------------------------------------------------- tiled viewer (only the visible tiles of the right zoom level are fetched)
+const V={cv:null,ctx:null,s:1,ox:0,oy:0,cache:new Map(),info:null,base:'',drag:null,
+  init(){this.cv=$('cv');this.ctx=this.cv.getContext('2d');const st=$('stage');
+    new ResizeObserver(()=>this.resize()).observe(st);
+    st.addEventListener('wheel',e=>{e.preventDefault();const r=this.cv.getBoundingClientRect();this.zoomAt(e.deltaY<0?1.25:0.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    st.addEventListener('mousedown',e=>{this.drag={x:e.clientX,y:e.clientY,ox:this.ox,oy:this.oy};st.style.cursor='grabbing'});
+    window.addEventListener('mouseup',()=>{this.drag=null;st.style.cursor='grab'});
+    window.addEventListener('mousemove',e=>{if(!this.drag)return;this.ox=this.drag.ox-(e.clientX-this.drag.x)/this.s;this.oy=this.drag.oy-(e.clientY-this.drag.y)/this.s;this.draw()});
+    st.addEventListener('dblclick',e=>{const r=this.cv.getBoundingClientRect();this.zoomAt(2,e.clientX-r.left,e.clientY-r.top)});},
+  resize(){if(!this.cv)return;const r=this.cv.getBoundingClientRect();if(!r.width)return;this.cv.width=r.width*devicePixelRatio;this.cv.height=r.height*devicePixelRatio;
+    if(this.info&&!this.fitted)this.fit();else this.draw()},
+  W(){return this.info.shapes[0].at(-1)},H(){return this.info.shapes[0].at(-2)},
+  cw(){return this.cv.width/devicePixelRatio},ch(){return this.cv.height/devicePixelRatio},
+  fit(){if(!this.info||!this.cw())return;this.fitted=true;this.s=Math.min(this.cw()/this.W(),this.ch()/this.H());this.ox=(this.W()-this.cw()/this.s)/2;this.oy=(this.H()-this.ch()/this.s)/2;this.draw()},
+  one(){const cx=this.ox+this.cw()/2/this.s,cy=this.oy+this.ch()/2/this.s;this.s=1;this.ox=cx-this.cw()/2;this.oy=cy-this.ch()/2;this.draw()},
+  zoomBy(f){this.zoomAt(f,this.cw()/2,this.ch()/2)},
+  zoomAt(f,px,py){const x=this.ox+px/this.s,y=this.oy+py/this.s;this.s=Math.max(0.01,Math.min(this.s*f,16));this.ox=x-px/this.s;this.oy=y-py/this.s;this.draw()},
+  set(info,base){this.info=info;this.base=base;this.fitted=false;this.fit()},
+  levelFor(){const sh=this.info.shapes;let L=0;for(let i=0;i<sh.length;i++){const d=this.W()/sh[i].at(-1);if(d<=1/this.s*1.01)L=i}return L},
+  url(L,ty,tx){return `${this.base}&level=${L}&ty=${ty}&tx=${tx}`},
+  img(u){let im=this.cache.get(u);if(!im){im=new Image();im.onload=()=>this.draw();im.src=u;this.cache.set(u,im);
+    if(this.cache.size>500){const k=this.cache.keys().next().value;this.cache.delete(k)}}return im},
+  drawLevel(L,load){const T=this.info.tile,sh=this.info.shapes[L],h=sh.at(-2),w=sh.at(-1),d=this.W()/w,c=this.ctx,k=this.s*devicePixelRatio;
+    const x0=Math.max(0,Math.floor(this.ox/d/T)),x1=Math.min(Math.ceil(w/T)-1,Math.floor((this.ox+this.cw()/this.s)/d/T));
+    const y0=Math.max(0,Math.floor(this.oy/d/T)),y1=Math.min(Math.ceil(h/T)-1,Math.floor((this.oy+this.ch()/this.s)/d/T));
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const u=this.url(L,ty,tx);let im=this.cache.get(u);
+      if(!im&&load)im=this.img(u); if(im&&im.complete&&im.naturalWidth)c.drawImage(im,(tx*T*d-this.ox)*k,(ty*T*d-this.oy)*k,im.naturalWidth*d*k,im.naturalHeight*d*k)}},
+  draw(){if(!this.ctx)return;const c=this.ctx;c.imageSmoothingEnabled=this.s<1;c.fillStyle='#000';c.fillRect(0,0,this.cv.width,this.cv.height);if(!this.info)return;
+    const L=this.levelFor(),last=this.info.shapes.length-1;
+    if(L<last)this.drawLevel(last,true); this.drawLevel(L,true);
+    const um=(((this.info.pixel_size||[])[0])||{}).x;
+    if(um){const target=120/this.s*um,p=Math.pow(10,Math.floor(Math.log10(target)));const nice=[1,2,5,10].map(m=>m*p).filter(v=>v<=target).pop()||p;
+      $('sbar').style.width=(nice/um*this.s)+'px';$('slab').textContent=nice>=1000?(nice/1000)+' mm':(+nice.toPrecision(3))+' µm'}else{$('sbar').style.width='0';$('slab').textContent='no pixel size in metadata'}
+    $('vinfo').textContent=`${curWell?curWell.replace('/',''):''} · field ${$('vfield').value} · zoom ${(this.s*100).toFixed(this.s<0.1?1:0)}% · level ${L}`}};
+
+async function openPlate(i){
+  const e=PLATES[i]; if(e.kind!=='plate'){alert('Only plates open here for now.');return}
+  show('viewer'); $('vtitle').textContent=e.plate_name||e.name;
+  CUR=await api('/api/plate?rel='+encodeURIComponent(e.rel));
+  const sh=(CUR.shapes||[])[0],ps=CUR.pixel_size||{};
+  $('vmeta').textContent=`${e.group} / ${e.experiment} · ${CUR.wells.length} wells · ${CUR.fields.length} fields`+(sh?` · ${sh.at(-1)}×${sh.at(-2)} px`:'')+(ps.x?` · ${(+ps.x).toPrecision(3)} µm/px`:'')+(CUR.ngff?` · NGFF ${CUR.ngff}`:'');
+  QC=null; try{QC=await api('/api/qc?rel='+encodeURIComponent(e.rel))}catch(err){}
+  const flagged=new Set((QC&&QC.flagged_wells)||[]);
+  const cls=x=>(x===curWell?'sel ':'')+(flagged.has(x.replace('/',''))?'flag':'');
+  curWell=CUR.wells[0]; const onWell=w=>{curWell=w;drawPlateGrid($('vplate'),CUR,cls,onWell);loadField()}; drawPlateGrid($('vplate'),CUR,cls,onWell);
+  $('vfield').innerHTML=CUR.fields.map(f=>`<option value="${esc(f)}">Field ${esc(f)}</option>`).join('');
+  const nz=(CUR.size||{}).z||1; $('zbox').classList.toggle('hidden',nz<=1);
+  $('vz').innerHTML='<option value="">middle</option><option value="max">max projection</option>'+Array.from({length:nz},(_,i)=>`<option value="${i}">${i}</option>`).join('');
+  FIELD=null; loadField();
+}
+function drawPlateGrid(el,info,cls,onclick){
+  const has=new Set(info.wells); el.style.gridTemplateColumns=`18px repeat(${info.columns.length},minmax(15px,38px))`;
+  let h='<div></div>'+info.columns.map(c=>`<div class="h">${esc(c)}</div>`).join('');
+  for(const r of info.rows){h+=`<div class="h">${esc(r)}</div>`;for(const c of info.columns){const w=r+'/'+c;
+    h+=has.has(w)?`<div class="w ${cls(w)}" data-w="${esc(w)}" title="${esc(r+c)}">${esc(r+c)}</div>`:'<div class="x">·</div>'}}
+  el.innerHTML=h; for(const d of el.querySelectorAll('.w'))d.onclick=()=>onclick(d.dataset.w);
+}
+async function loadField(){
+  if(!CUR)return; const keep=FIELD;
+  const z=$('vz').value, url=`/api/field?rel=${encodeURIComponent(CUR.rel)}&well=${encodeURIComponent(curWell)}&field=${encodeURIComponent($('vfield').value)}&z=${encodeURIComponent(z)}`;
+  const info=await api(url);
+  FIELD={info,wins:keep&&keep.wins.length===info.auto_windows.length?keep.wins:info.auto_windows.map(w=>[...w]),
+    on:keep&&keep.on.length===info.channels.length?keep.on:info.channels.map((c,i)=>i<4)};
+  drawChannels(); applyView(!keep); showQC();
+}
+function drawChannels(){
+  const info=FIELD.info, dmax=info.dtype.includes('uint8')?255:info.dtype.includes('uint16')?65535:null;
+  $('vchans').innerHTML=info.channels.map((c,i)=>{const a=info.auto_windows[i][1];const top=Math.round(Math.min(dmax||a*4,Math.max(a*4,FIELD.wins[i][1]*1.5)));
+    return `<div class="ch"><div class="top"><input type="checkbox" ${FIELD.on[i]?'checked':''} onchange="FIELD.on[${i}]=this.checked;applyView()">
+    <span class="dot" style="background:#${esc(c.color)}"></span><b style="font-size:13px">${esc(c.label)}</b></div>
+    <input type="range" min="0" max="${top}" value="${FIELD.wins[i][0]}" oninput="FIELD.wins[${i}][0]=+this.value;setLab(${i});applySoon()">
+    <input type="range" min="0" max="${top}" value="${FIELD.wins[i][1]}" oninput="FIELD.wins[${i}][1]=+this.value;setLab(${i});applySoon()">
+    <div class="lab"><span>black / white point</span><span id="lab${i}">${Math.round(FIELD.wins[i][0])} – ${Math.round(FIELD.wins[i][1])}</span></div></div>`}).join('')}
+function setLab(i){$('lab'+i).textContent=Math.round(FIELD.wins[i][0])+' – '+Math.round(FIELD.wins[i][1])}
+let applyT=null; function applySoon(){clearTimeout(applyT);applyT=setTimeout(()=>applyView(),200)}
+function applyView(refit){
+  const ch=FIELD.on.map((o,i)=>o?i:-1).filter(i=>i>=0).join(',');
+  const win=FIELD.wins.map(w=>`${Math.round(w[0])}:${Math.round(w[1])}`).join(',');
+  const base=`/api/tile?rel=${encodeURIComponent(CUR.rel)}&well=${encodeURIComponent(curWell)}&field=${encodeURIComponent($('vfield').value)}&z=${encodeURIComponent($('vz').value)}&channels=${ch}&win=${win}`;
+  if(refit)V.set(FIELD.info,base);else{V.info=FIELD.info;V.base=base;V.draw()}}
+function autoContrast(){FIELD.wins=FIELD.info.auto_windows.map(w=>[...w]);drawChannels();applyView()}
+function downloadView(){const a=document.createElement('a');a.download=`${CUR.name}_${curWell.replace('/','')}_f${$('vfield').value}.png`;a.href=$('cv').toDataURL('image/png');a.click()}
+function showQC(){
+  if(!QC){$('vqc').innerHTML='<span class="qc none">QC —</span> <span class="mute">not checked yet</span>';return}
+  const w=curWell.replace('/',''),mine=(QC.flags||[]).filter(f=>f.well===w||f.well==='all'||f.well==='edge');
+  const rep='/api/results/'+QC.report.replace(/^_results\//,'').split('/').map(encodeURIComponent).join('/');
+  $('vqc').innerHTML=`${qcBadge(QC)} <a href="${rep}" target="_blank">QC report</a>`+(mine.length?'<ul style="margin:6px 0 0;padding-left:18px">'+mine.slice(0,8).map(f=>`<li>${esc(f.well)}${f.field!=='all'?' field '+esc(f.field):''} · ${esc(f.channel)}: ${esc(f.check)} <span class="mute">(${esc(f.detail)})</span></li>`).join('')+'</ul>':`<div class="mute">No flags for ${esc(w)}.</div>`)}
+function goAnalyze(){show('analyze');if(CUR){$('aplate').value=CUR.rel;loadPickPlate()}}
+
+// ---------------------------------------------------------------- QC page
+function drawQC(){
+  const ps=PLATES.filter(e=>e.kind==='plate'), order={problem:0,check:1,ok:3};
+  ps.sort((a,b)=>(a.qc?order[a.qc.verdict]:2)-(b.qc?order[b.qc.verdict]:2));
+  $('qtab').innerHTML=ps.map(e=>{const q=e.qc,rep=q?'/api/results/'+e.rel.replace(/\.zarr$/i,'').split('/').map(encodeURIComponent).join('/')+'/qc/qc.html':'';
+    return `<tr><td><a href="#" onclick="openPlate(${PLATES.indexOf(e)});return false">${esc(e.plate_name||e.name)}</a><div class="small mute">${esc(e.group)} / ${esc(e.experiment)}</div></td>
+    <td>${qcBadge(q)}</td><td>${q?esc(q.n_flags)+' in '+esc(q.n_fields_flagged)+' fields':''}</td><td class="small">${q?esc((q.flagged_wells||[]).slice(0,16).join(', ')):''}</td>
+    <td class="small">${q?esc(q.checked):''}</td><td>${q?`<a href="${rep}" target="_blank">Report</a> · `:''}<a href="#" onclick="runQC(${esc(JSON.stringify(e.rel))});return false">${q?'Re-check':'Check now'}</a></td></tr>`}).join('')}
+const ikey=()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());
+async function runQC(rel){try{await api('/api/requests',{method:'POST',body:JSON.stringify({rel,method:'qc',wells:'all',fields:'all',idempotency_key:ikey()})});show('results')}catch(e){alert(e.message)}}
+
+// ---------------------------------------------------------------- analysis
+function fillPlateSelect(){const s=$('aplate'),cur=s.value||(CUR&&CUR.rel);
+  s.innerHTML=PLATES.filter(e=>e.kind==='plate').map(e=>`<option value="${esc(e.rel)}">${esc(e.rel)}</option>`).join('');if(cur)s.value=cur;loadPickPlate()}
+async function loadPickPlate(){if(!$('aplate').value)return;PICKINFO=await api('/api/plate?rel='+encodeURIComponent($('aplate').value));pick.clear();drawPick();
+  $('anuc').innerHTML='<option value="">automatic (DAPI / Hoechst)</option>'+PICKINFO.channels.map(c=>`<option>${esc(c)}</option>`).join('')}
+function drawPick(){drawPlateGrid($('aplategrid'),PICKINFO,w=>pick.has(w)?'pick':'',w=>{pick.has(w)?pick.delete(w):pick.add(w);drawPick()});
+  $('awells').textContent=pick.size?[...pick].map(w=>w.replace('/','')).join(', '):'All wells'}
+let submitKey=null;
+async function submitReq(){$('amsg').textContent=''; submitKey=submitKey||ikey();
+  try{await api('/api/requests',{method:'POST',body:JSON.stringify({idempotency_key:submitKey,rel:$('aplate').value,method:$('amethod').value,
+      wells:pick.size?[...pick].map(w=>w.replace('/','')).join(','):'all',fields:$('afields').value,
+      params:{nuclear_channel:$('anuc').value,diameter:$('adiam').value,min_size:$('amin').value}})});
+    submitKey=null; $('amsg').innerHTML='<span class="msg ok">Sent. It starts within seconds when a GPU is free.</span>';setTimeout(()=>show('results'),1000)}
+  catch(e){$('amsg').innerHTML=`<span class="msg err">${esc(e.message)}</span>`}}
+
+// ---------------------------------------------------------------- results
+async function loadResults(){
+  try{const d=await api('/api/requests');
+  $('rtab').innerHTML=d.items.map(r=>{const rep=r.result_rel?'/api/results/'+r.result_rel.replace(/^_results\//,'').split('/').map(encodeURIComponent).join('/'):'';
+    const dir=rep.replace(/[^/]*$/,''), p=r.progress;
+    const st=r.status==='running'?`<span class="qc none" style="background:var(--acc)">running${r.gpu!=null?' · GPU'+r.gpu:''}</span>${p?`<div class="bar"><i style="width:${p.pct}%"></i></div><div class="small mute">${p.done} / ${p.total} wells</div>`:''}`
+      :`<span class="qc ${r.status==='done'?'done':r.status==='failed'?'failed':'check'}">${esc(r.status)}</span>`;
+    return `<tr><td class="small">${esc(r.created)}</td><td class="small">${esc(r.plate_rel)}</td><td>${esc(r.method)}</td><td class="small">${esc(r.wells)}</td>
+    <td>${st}${r.error&&r.status==='failed'?`<div class="small mute">${esc(r.error)}</div>`:''}${r.minutes!=null&&r.status==='done'?`<div class="small mute">${r.minutes} min</div>`:''}</td>
+    <td>${r.objects?Number(r.objects).toLocaleString():''}</td><td>${r.analysis_qc?`<span class="qc ${esc(r.analysis_qc)}">${esc(r.analysis_qc)}</span>`:''}</td>
+    <td class="small">${rep?`<a href="${rep}" target="_blank">Report</a>`+(r.method!=='qc'?` · <a href="${dir}wells.csv" download>wells.csv</a> · <a href="${dir}analysis_qc.json" target="_blank">analysis QC</a> · <a href="${dir}provenance.json" target="_blank">provenance</a>`:''):''}</td></tr>`}).join('')
+    ||'<tr><td colspan="8" class="mute">No analyses yet.</td></tr>'}catch(e){}}
+
+// ---------------------------------------------------------------- local
+const drop=$('drop'),lf=$('lf');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])runLocal(e.dataTransfer.files[0])};
+lf.onchange=()=>lf.files[0]&&runLocal(lf.files[0]);
+async function runLocal(file){
+  $('lout').innerHTML=`<p class="mute">Working on ${esc(file.name)}…</p>`;
+  const qs=new URLSearchParams({channel:$('lch').value,z:$('lz').value,method:$('lmethod').value,diameter:$('ldiam').value,min_size:$('lmin').value});
+  try{const r=await fetch('/local/analyze?'+qs,{method:'POST',headers:{'X-Studio-Key':KEY,'X-Filename':encodeURIComponent(file.name)},body:file});
+    const d=await r.json();if(!r.ok)throw new Error(d.error);
+    const H=d.hist,mx=Math.max(1,...H.counts),bw=300/Math.max(1,H.counts.length);
+    const svg=`<svg class="hist" width="320" height="140" viewBox="0 0 320 140">${H.counts.map((c,i)=>`<rect x="${10+i*bw}" y="${120-c/mx*110}" width="${bw-1}" height="${c/mx*110}"/>`).join('')}
+      <text x="10" y="136" font-size="11" fill="currentColor">${H.edges.length?Math.round(H.edges[0]):''}</text><text x="270" y="136" font-size="11" fill="currentColor">${H.edges.length?Math.round(H.edges.at(-1)):''} px</text></svg>`;
+    const blob=URL.createObjectURL(new Blob([d.csv],{type:'text/csv'}));
+    const ps=d.pixel_size&&d.pixel_size.x?` · ${(+d.pixel_size.x).toPrecision(3)} ${esc(d.pixel_size.unit||'µm')}/px`:'';
+    $('lout').innerHTML=`<h3>${esc(d.file)}</h3><p class="small mute">${esc(d.source||'')} · axes ${esc(d.axes)} · ${d.shape.join('×')} px${ps}${d.channel_names?' · '+esc(d.channel_names.join(', ')):''}</p>
+      <div class="kpi"><div><b>${d.objects.toLocaleString()}</b>objects</div><div><b>${Math.round(d.mean_area)}</b>mean area, px</div>
+      <div><b>${Math.round(d.median_area)}</b>median area, px</div><div><b>${d.channels}</b>channels</div><div><b>${d.seconds}s</b>${esc(d.method)}</div></div>
+      <div class="row" style="align-items:flex-start;margin-top:12px"><img src="data:image/png;base64,${d.overlay_png}" style="max-width:min(100%,800px);border-radius:10px">
+      <div><div class="mute small">Object size (area, px)</div>${svg}<p class="small mute">Mean intensity per channel: ${d.mean_intensity.map((v,i)=>'ch'+i+' '+v.toFixed(1)).join(' · ')}</p>
+      <div class="row"><a href="${blob}" download="${esc(d.file)}_objects.csv"><button>Download table (CSV)</button></a>
+      <button class="ghost" onclick='api("/local/open-folder",{method:"POST",body:JSON.stringify({path:${JSON.stringify(d.saved_to)}})})'>Open folder</button></div></div></div>`}
+  catch(e){$('lout').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}}
+
+V.init();
+boot().catch(e=>{show('login');$('lmsg').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
+</script>
+</body></html>
