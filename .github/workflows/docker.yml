@@ -1,14 +1,29 @@
-FROM python:3.12-slim
-RUN useradd --create-home --uid 1000 studio
-WORKDIR /home/studio/app
-COPY --chown=1000:1000 web/serve_web.py ./
-COPY --chown=1000:1000 --chmod=755 web/start.sh ./start-script.sh
-COPY --chown=1000:1000 app/ui/index.html ./ui/index.html
-COPY --chown=1000:1000 web/gateway.crt ./gateway.crt
-ENV PORT=8410 \
-    STUDIO_GATEWAY_URL=https://130.237.251.219:8400 \
-    STUDIO_APP_NAME="Microscopy Studio" \
-    PYTHONUNBUFFERED=1
-USER 1000
-EXPOSE 8410
-CMD ["./start-script.sh"]
+name: web image
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the certificate is there
+        run: test -s web/gateway.crt || (echo "add NX1's certificate as web/gateway.crt" && exit 1)
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name (lower case)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/microscopy-studio" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}
